@@ -132,13 +132,21 @@ export async function loadNotes(db: InkDBHandle, vid: string): Promise<InkSnapsh
   return { strokes: rows.map((r) => r.stroke).filter((s) => !(s.id in deleted)), deleted };
 }
 
-/** 端末内に線が1本以上ある版の versionId（「メモあり」の印に使う） */
+/**
+ * 端末内に線が1本以上ある版の versionId（「メモあり」の印に使う）。
+ * 版ごとに「その版より後ろの最初の1本」を引いて次の版へ進む（引く回数は、線のある版の数 + 1）。
+ * 向きが 'nextunique' のカーソルは使わない。iPadOS 26 の Safari では、当てはまる記録が無いと
+ * UnknownError（Unable to open cursor）になる（WebKit bug 319640。docs/spec.md 3.4）
+ */
 export async function versionsWithNotes(db: InkDBHandle): Promise<Set<string>> {
   const out = new Set<string>();
-  let cur = await db.transaction('strokes').store.index('byVersion').openKeyCursor(null, 'nextunique');
-  while (cur) {
-    out.add(cur.key);
-    cur = await cur.continue();
+  const index = db.transaction('strokes').store.index('byVersion');
+  let range = IDBKeyRange.lowerBound('');
+  for (;;) {
+    const row = await index.get(range);
+    if (!row) break;
+    out.add(row.versionId);
+    range = IDBKeyRange.lowerBound(row.versionId, true);
   }
   return out;
 }

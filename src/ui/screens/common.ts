@@ -45,3 +45,9 @@ export function isAppleTouchDevice(): boolean {
 export function isStandalone(): boolean {
   return matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
+
+/** 一覧の印（メモあり・オフラインで開ける）を調べられなかったとき。記録して、印なしで一覧を出す */
+export function noMarks(e: unknown): Set<string> {
+  console.error(e);
+  return new Set<string>();
+}

@@ -4,7 +4,7 @@ import { cachedVersionIds } from '../../store/library';
 import { button, h, replace } from '../dom';
 import { errorText } from '../notices';
 import { formatDateTime, S } from '../strings';
-import { messageBox, splitPath, topBar } from './common';
+import { messageBox, noMarks, splitPath, topBar } from './common';
 
 /** 版の一覧: コミットの日時とメッセージ。タップでその版を開く（docs/spec.md 6.2） */
 export async function versionsScreen(ctx: AppContext, fid: string): Promise<Screen> {
@@ -24,8 +24,9 @@ export async function versionsScreen(ctx: AppContext, fid: string): Promise<Scre
   let versions: VersionRecord[] = await ctx.library.storedVersions(file);
 
   async function draw(f: FileRecord): Promise<void> {
-    const cached = await cachedVersionIds(ctx.db);
-    const noted = await versionsWithNotes(ctx.db);
+    // 印（オフラインで開ける・メモあり）は、調べられなくても一覧は出す
+    const cached = await cachedVersionIds(ctx.db).catch(noMarks);
+    const noted = await versionsWithNotes(ctx.db).catch(noMarks);
     if (destroyed) return;
     if (!versions.length) {
       replace(list, h('li', null, h('div', { class: 'pad' }, h('p', { class: 'muted' }, ctx.online() ? S.loading : S.noVersions))));

@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { addPublicRepo, draw, inkPixels, line, mock, storedStrokes, storedTombstones, waitInk, wave } from './fixtures';
+import type { Page } from '@playwright/test';
+import { addPublicRepo, draw, expect, inkPixels, line, mock, storedStrokes, storedTombstones, test, waitInk, wave } from './fixtures';
 import { sha } from './github-mock';
 
 /**
@@ -125,6 +125,27 @@ test('版ごとにメモが分かれる。版の一覧とホームに「メモ�
   await page.getByRole('button', { name: '戻る' }).click();
   await expect(page.locator('.row-link').first()).toContainText('メモあり');
   await expect(page.locator('.row-link').nth(1)).not.toContainText('メモあり');
+});
+
+test('印（メモあり・オフラインで開ける）を調べられないときも、ホームと版の一覧は出す', async ({ page }) => {
+  const gh = mock();
+  await gh.install(page);
+  await addPublicRepo(page);
+  // 印を調べるところ（線の索引からの1件の読み出しと、PDF の控えの一覧）だけを失敗させる
+  await page.addInitScript(() => {
+    IDBIndex.prototype.get = function () {
+      throw new DOMException('テストのための失敗', 'UnknownError');
+    };
+    IDBObjectStore.prototype.getAllKeys = function () {
+      throw new DOMException('テストのための失敗', 'UnknownError');
+    };
+  });
+  await page.reload();
+  await expect(page.locator('.row-link').first()).toContainText('main.pdf');
+  await expect(page.getByText(/画面を表示できませんでした/)).toHaveCount(0);
+  await page.getByRole('button', { name: '版の一覧' }).first().click();
+  await expect(page.getByRole('button', { name: /第3章を直す/ })).toBeVisible();
+  await expect(page.getByText(/画面を表示できませんでした/)).toHaveCount(0);
 });
 
 test('同じ pointermove が2回届いても、線が書き始めへ戻らない（iPad で見つかった不具合）', async ({ page }) => {

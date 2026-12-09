@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { addPublicRepo, draw, line, mock, pageCoord, pinch, storedStrokes, waitInk, wave, type StoredStroke } from './fixtures';
+import type { Page } from '@playwright/test';
+import { addPublicRepo, draw, expect, line, mock, pageCoord, pinch, storedStrokes, test, waitInk, wave, type StoredStroke } from './fixtures';
 
 /**
  * ステップ3の完了の基準（docs/spec.md 0）:

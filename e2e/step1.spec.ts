@@ -1,5 +1,4 @@
-import { expect, test } from '@playwright/test';
-import { addPrivateRepoWithKey, addPublicRepo, ageKey, bluePixels, EMPTY, GOOD, GOOD2, mock } from './fixtures';
+import { addPrivateRepoWithKey, addPublicRepo, ageKey, bluePixels, EMPTY, expect, GOOD, GOOD2, mock, test } from './fixtures';
 
 /**
  * ステップ1の完了の基準（docs/spec.md 0）:
@@ -205,11 +204,11 @@ test('画面を作れなかったときは理由と詳しい情報を出し、�
   await gh.install(page);
   await addPublicRepo(page);
 
-  // 次の読み込みで1回だけ、端末内の保存場所の読み出しを失敗させる（ホームの「メモあり」を調べるところ）
+  // 次の読み込みで1回だけ、端末内の保存場所の読み出しを失敗させる（ホームの PDF の一覧を読むところ）
   await page.addInitScript(() => {
     if (sessionStorage.getItem('failed-once')) return;
     sessionStorage.setItem('failed-once', '1');
-    IDBIndex.prototype.openKeyCursor = function () {
+    IDBIndex.prototype.getAll = function () {
       throw new DOMException('テストのための失敗', 'UnknownError');
     };
   });

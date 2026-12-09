@@ -7,7 +7,7 @@ import { cachedVersionIds, fileIdOfVersion, hasNewVersion, needsLatestInfo } fro
 import { button, h, replace } from '../dom';
 import { errorText } from '../notices';
 import { formatDateTime, S } from '../strings';
-import { splitPath, topBar } from './common';
+import { noMarks, splitPath, topBar } from './common';
 
 /** ホーム: 登録したリポジトリと PDF の一覧（docs/spec.md 6.2） */
 export async function homeScreen(ctx: AppContext): Promise<Screen> {
@@ -65,9 +65,10 @@ export async function homeScreen(ctx: AppContext): Promise<Screen> {
   // ---------- 一覧を描く ----------
   async function draw(): Promise<void> {
     const repos = await ctx.library.repos();
-    const cached = await cachedVersionIds(ctx.db);
+    // 印（オフラインで開ける・メモあり）は、調べられなくても一覧は出す
+    const cached = await cachedVersionIds(ctx.db).catch(noMarks);
     // メモのある PDF（どれかの版に、この端末で書いた線がある）
-    const noted = new Set([...(await versionsWithNotes(ctx.db))].map(fileIdOfVersion));
+    const noted = new Set([...(await versionsWithNotes(ctx.db).catch(noMarks))].map(fileIdOfVersion));
     if (destroyed) return;
     io.disconnect();
     rowUpdaters.clear();

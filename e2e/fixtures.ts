@@ -1,7 +1,35 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, test as base, type Page } from '@playwright/test';
 import { GitHubMock, makePdf, sha } from './github-mock';
 
 /** E2E で共通に使う偽物の GitHub の中身と、画面の操作・確かめの道具 */
+
+/**
+ * どのテストのページでも、iPadOS 26 の Safari の IndexedDB の不具合をまねる（WebKit bug 319640、docs/spec.md 3.4）。
+ * 向きが 'nextunique' / 'prevunique' のカーソルは、当てはまる記録が無いと UnknownError（Unable to open cursor）になる。
+ * E2E の WebKit は直った版なので、この向きなら記録の有無にかかわらず失敗させ、アプリがこの向きを使わないことを確かめる。
+ */
+export const test = base.extend<{ ipadOs26Idb: void }>({
+  ipadOs26Idb: [
+    async ({ page }, use) => {
+      await page.addInitScript(() => {
+        for (const proto of [IDBObjectStore.prototype, IDBIndex.prototype]) {
+          for (const name of ['openCursor', 'openKeyCursor']) {
+            const target = proto as unknown as Record<string, (this: unknown, ...args: unknown[]) => unknown>;
+            const orig = target[name];
+            if (!orig) continue;
+            target[name] = function (this: unknown, query?: unknown, direction?: unknown) {
+              if (direction === 'nextunique' || direction === 'prevunique') throw new DOMException('Unable to open cursor', 'UnknownError');
+              return orig.call(this, query, direction);
+            };
+          }
+        }
+      });
+      await use();
+    },
+    { auto: true },
+  ],
+});
+export { expect };
 
 export const GOOD = `github_pat_${'B1'.repeat(41)}`;
 export const GOOD2 = `github_pat_${'C2'.repeat(41)}`;
