@@ -91,6 +91,13 @@ test('非公開リポ: 案内から作った鍵で開ける。選び忘れたリ
   expect(u.searchParams.get('description')).toContain('「bob/secret」');
   await expect(page.getByText('次のリポジトリを選びます: bob/secret')).toBeVisible();
 
+  // PC で作る場合: この人の場合に合わせて、入れる項目と iPad への渡し方を示す
+  await page.getByText('PC で作る場合').click();
+  await expect(page.getByText('Resource owner: bob', { exact: true })).toBeVisible();
+  await expect(page.getByText('Repository access: Only select repositories を選び、bob/secret を選ぶ')).toBeVisible();
+  await expect(page.getByText('Permissions: Contents を Read-only にする（Metadata は自動で Read-only になる）')).toBeVisible();
+  await expect(page.getByText(/自分しか見られない方法で鍵を iPad に送ります/)).toBeVisible();
+
   // リンクを貼ってしまった・リポジトリを選び忘れた
   await page.getByLabel('PDF を読むための鍵').fill('https://github.com/settings/tokens');
   await page.getByRole('button', { name: '確かめて保存' }).click();

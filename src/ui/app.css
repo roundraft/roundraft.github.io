@@ -345,6 +345,28 @@ input:focus-visible,
   list-style: none;
   counter-reset: step;
 }
+/* 鍵を PC で作る場合の手順（開くと出る） */
+.pc-guide {
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+.pc-guide summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+.pc-guide ol,
+.pc-guide ul {
+  margin: 6px 0;
+  padding-left: 1.5em;
+}
+.pc-guide li {
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
 .steps > li {
   position: relative;
   padding: 12px 0 12px 44px;

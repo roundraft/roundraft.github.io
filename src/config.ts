@@ -15,3 +15,6 @@ export const APP_NAME = 'Roundraft';
  * 既に使っている人のリポジトリ名は変わらない（推測できないときは一覧から選んでもらう）。
  */
 export const DEFAULT_NOTES_REPO = 'roundraft-notes';
+
+/** アプリのソースのリポジトリ（README に、PC で鍵を作るときの入力済みのリンクがある） */
+export const SOURCE_URL = 'https://github.com/roundraft/roundraft.github.io';

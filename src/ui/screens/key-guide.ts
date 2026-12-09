@@ -3,6 +3,7 @@ import type { KeyKind, KeyMode } from '../../app/router';
 import { GitHubError } from '../../github/client';
 import { defaultTokenTemplates, parseTokenInput, TOKEN_SETTINGS_URL, tokenTemplateUrl } from '../../github/setup';
 import { parseGitHubLocation } from '../../github/url';
+import { SOURCE_URL } from '../../config';
 import { getSetup, setKey } from '../../store/settings';
 import { button, externalLink, h, readClipboard } from '../dom';
 import { errorText } from '../notices';
@@ -113,6 +114,36 @@ export async function keyGuideScreen(ctx: AppContext, kind: KeyKind, mode: KeyMo
     mode === 'renew' ? h('li', null, S.keyStepDeleteOld, h('div', { class: 'row' }, externalLink(TOKEN_SETTINGS_URL, S.keyOpenList, 'btn'))) : null,
   );
 
+  // PC で作る場合（iPad で GitHub にログインするのが面倒なとき）。入れる項目を、この人の場合に合わせて示す
+  const pcGuide = h(
+    'details',
+    { class: 'pc-guide' },
+    h('summary', null, S.keyPcSummary),
+    h('p', null, S.keyPcLead),
+    h(
+      'ol',
+      null,
+      h('li', null, S.keyPcOpen(SOURCE_URL)),
+      h(
+        'li',
+        null,
+        S.keyPcFields,
+        h(
+          'ul',
+          null,
+          h('li', null, S.keyPcName(template.name)),
+          h('li', null, S.keyPcOwner(owners.length === 1 ? (owners[0] ?? null) : null, kind)),
+          h('li', null, S.keyPcExpiry),
+          h('li', null, S.keyPcRepos(mustSelect, kind)),
+          h('li', null, S.keyPcPerm[kind]),
+        ),
+      ),
+      h('li', null, S.keyPcGenerate),
+      h('li', null, S.keyPcSend),
+      h('li', null, S.keyPcDelete),
+    ),
+  );
+
   const back = (): void => ctx.go(setup.done ? { name: mode === 'renew' ? 'home' : 'settings' } : { name: 'setup' });
   const el = h(
     'div',
@@ -121,7 +152,7 @@ export async function keyGuideScreen(ctx: AppContext, kind: KeyKind, mode: KeyMo
     h(
       'main',
       { class: 'page-body' },
-      h('section', { class: 'card' }, h('div', { class: 'pad stack' }, h('p', { class: 'lead' }, S.keyGuideLead[kind][mode]), steps, h('p', { class: 'small muted' }, S.keyReturnHint))),
+      h('section', { class: 'card' }, h('div', { class: 'pad stack' }, h('p', { class: 'lead' }, S.keyGuideLead[kind][mode]), steps, h('p', { class: 'small muted' }, S.keyReturnHint), pcGuide)),
     ),
   );
   return { el };

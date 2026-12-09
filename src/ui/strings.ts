@@ -184,6 +184,29 @@ export const S = {
   keyVerifying: '確かめています…',
   keyStepDeleteOld: '保存できたら、GitHub の鍵の一覧で古い鍵を削除します（名前の末尾の日付が古い方です）。古い鍵は放っておいても期限で使えなくなりますが、消しておくと安心です。',
   keyOpenList: 'GitHub の鍵の一覧を開く',
+  // PC で鍵を作る場合（iPad で GitHub にログインするのが面倒なとき）
+  keyPcSummary: 'PC で作る場合',
+  keyPcLead: 'iPad で GitHub にログインするのが面倒なときは、PC で鍵を作り、できた鍵を iPad に送って貼っても構いません。',
+  keyPcOpen: (sourceUrl: string) =>
+    `PC のブラウザで GitHub にログインし、右上のアイコン → Settings → 左の一番下の Developer settings → Personal access tokens → Fine-grained tokens → Generate new token と開きます。入力済みの作成画面へのリンクは、${sourceUrl} の説明（README）にもあります。`,
+  keyPcFields: '次のように入れます。',
+  keyPcName: (name: string) => `Token name: ${name}（同じ名前の鍵が既にあるときは、名前を少し変える）`,
+  keyPcOwner: (owner: string | null, kind: 'pdf' | 'notes') =>
+    owner ? `Resource owner: ${owner}` : kind === 'pdf' ? 'Resource owner: PDF のリポジトリの持ち主（ふつうは自分）' : 'Resource owner: 自分',
+  keyPcExpiry: 'Expiration: 1年後の日付（Custom で選ぶ）。アプリは、鍵を貼った日から1年で期限の知らせを出します',
+  keyPcRepos: (repos: readonly string[], kind: 'pdf' | 'notes') =>
+    kind === 'notes'
+      ? 'Repository access: Only select repositories を選び、メモ用リポジトリだけを選ぶ'
+      : repos.length
+        ? `Repository access: Only select repositories を選び、${repos.join('、')} を選ぶ`
+        : 'Repository access: Only select repositories を選び、PDF のリポジトリを選ぶ',
+  keyPcPerm: {
+    pdf: 'Permissions: Contents を Read-only にする（Metadata は自動で Read-only になる）',
+    notes: 'Permissions: Contents を Read and write にする（Metadata は自動で Read-only になる）',
+  } as const,
+  keyPcGenerate: '「Generate token」を押し、表示された鍵（github_pat_ で始まる長い文字列）をコピーします。鍵はこの一度しか表示されません。',
+  keyPcSend: 'メールや LINE など、自分しか見られない方法で鍵を iPad に送ります。iPad でコピーして上の欄に貼り、「確かめて保存」を押します。',
+  keyPcDelete: '貼り終えたら、送ったメッセージは消してください（鍵はパスワードと同じ扱いです）。',
   keyReturnHint: 'GitHub の画面からこのアプリに戻るには、画面左上の「戻る」か、アプリの切り替えを使ってください。',
   keyBad: {
     empty: '鍵が貼り付けられていません。',

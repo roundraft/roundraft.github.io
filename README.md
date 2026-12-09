@@ -46,6 +46,30 @@ A web app for annotating PDFs stored in GitHub repositories on iPad with Apple P
 
 鍵の期限は1年にしてあります。切れる30日前からアプリが知らせるので、案内のボタンから作り直して貼ってください。鍵は iPad の中だけに保存され、送り先は api.github.com だけです。
 
+#### PC で鍵を作る場合
+
+iPad で GitHub にログインするのが面倒なときは、PC で鍵を作り、できた鍵を iPad に送って貼っても構いません。アプリの「鍵を作る」画面の「PC で作る場合」を開くと、あなたの場合に合わせた手順（選ぶリポジトリの名前など）も出ます。
+
+1. PC のブラウザで GitHub にログインし、作成画面を開く（下のリンクは、名前・期限・権限が入力済み）
+   - PDF を読むための鍵: [作成画面を開く](https://github.com/settings/personal-access-tokens/new?name=Roundraft+read+PDFs&expires_in=366&contents=read&metadata=read)
+   - メモを保存するための鍵: [作成画面を開く](https://github.com/settings/personal-access-tokens/new?name=Roundraft+save+notes&expires_in=366&contents=write&metadata=read)
+   - リンクを使わない場合は、右上のアイコン → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token
+2. 次のように入れる
+
+| 項目 | PDF を読むための鍵 | メモを保存するための鍵 |
+| --- | --- | --- |
+| Token name | Roundraft read PDFs | Roundraft save notes |
+| Resource owner | PDF のリポジトリの持ち主（ふつうは自分） | 自分 |
+| Expiration | 1年後の日付 | 1年後の日付 |
+| Repository access | Only select repositories を選び、PDF のリポジトリを選ぶ | Only select repositories を選び、メモ用リポジトリだけを選ぶ |
+| Permissions | Contents: Read-only | Contents: Read and write |
+
+3. Generate token を押し、表示された鍵（github_pat_ で始まる長い文字列）をコピーする。鍵はこの一度しか表示されない
+4. メールや LINE など、自分しか見られない方法で鍵を iPad に送る。iPad でコピーしてアプリの「鍵を作る」画面の欄に貼り、「確かめて保存」を押す
+5. 貼り終えたら、送ったメッセージは消す
+
+同じ名前の鍵が既にあると作れないことがあります。そのときは名前に日付を足すなど、少し変えてください。アプリは鍵を貼った日から1年で期限の知らせを出すので、期限は1年にしてください。鍵はパスワードと同じ扱いです。漏れた心配があるときは、GitHub の鍵の一覧（https://github.com/settings/personal-access-tokens）で消して作り直してください。
+
 ### 2. PC から iPad にリンクを送る（任意）
 
 `https://roundraft.github.io/?repo=あなたのユーザー名/リポジトリ名` のリンクから「ホーム画面に追加」すると、最初の設定で PDF のリポジトリが入力済みになります。設定画面の「iPad に送るリンクをコピー」でも作れます。
