@@ -1,0 +1,10 @@
+{
+  "name": "Roundraft",
+  "short_name": "Roundraft",
+  "lang": "ja",
+  "display": "standalone",
+  "scope": "./",
+  "background_color": "#d9d7d0",
+  "theme_color": "#fbfaf7",
+  "icons": []
+}

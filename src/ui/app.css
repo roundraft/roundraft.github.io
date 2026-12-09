@@ -1,0 +1,552 @@
+/* VOICE: 静かな作業道具。読むより先に書ける
+   IDEA: 机の上の紙とペン皿。上の帯がペン皿、中央が紙
+   PICTURE: 一覧は紙の束、ビューアでは紙そのものが主役
+   COLOUR and TYPE: 机のグレーに白い紙、インクの黒と青。文字は端末の日本語ゴシック
+   LAYOUT: 上に帯、中央に 760px までの1列。ビューアは紙を縦に並べる */
+:root {
+  color-scheme: light dark;
+  --desk: light-dark(#d9d7d0, #1c1c1f);
+  --bar: light-dark(#fbfaf7, #28282c);
+  --card: light-dark(#ffffff, #2f2f34);
+  --ink: light-dark(#1b1b1f, #ecebe6);
+  --mute: light-dark(#66655f, #a6a59f);
+  --line: light-dark(#d2d0c8, #3b3b41);
+  --on: light-dark(#ffffff, #3b3b42);
+  --accent: #1d4ed8;
+  --accent-ink: light-dark(#1d4ed8, #8fb0ff);
+  --warn-bg: light-dark(#fff4cc, #4a3d10);
+  --warn-ink: light-dark(#5c4600, #ffe9a6);
+  --bad-bg: light-dark(#fde2e1, #4d1717);
+  --bad-ink: light-dark(#8a1212, #ffc9c7);
+  --ok-bg: light-dark(#e3f1e5, #173a20);
+  --ok-ink: light-dark(#1d5a2b, #bfe8c8);
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+/* hidden 属性は、display を指定した部品（.btn など）でも必ず隠す */
+[hidden] {
+  display: none !important;
+}
+body {
+  background: var(--desk);
+  color: var(--ink);
+  font: 16px/1.55 -apple-system, 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+button,
+input,
+select,
+a.btn {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- 帯 ---------- */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 60px;
+  padding: max(env(safe-area-inset-top), 0px) 10px 0;
+  background: var(--bar);
+  border-bottom: 1px solid var(--line);
+}
+.bar h1 {
+  flex: 1;
+  margin: 0 4px;
+  font-size: 17px;
+  font-weight: 700;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bar .sub {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--mute);
+}
+
+/* ---------- ボタン ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bar);
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.btn.ghost {
+  border-color: transparent;
+  background: none;
+}
+.btn.danger {
+  color: var(--bad-ink);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.btn:focus-visible,
+input:focus-visible,
+.row-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 本文 ---------- */
+.page-body {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px max(env(safe-area-inset-left), 12px) calc(40px + env(safe-area-inset-bottom)) max(env(safe-area-inset-right), 12px);
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin: 0 0 14px;
+  overflow: hidden;
+}
+.card > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 10px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.card > header h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.card > header .meta {
+  color: var(--mute);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.card .pad {
+  padding: 14px 16px;
+}
+.card p {
+  margin: 0 0 10px;
+}
+.card p:last-child {
+  margin-bottom: 0;
+}
+.muted {
+  color: var(--mute);
+}
+.small {
+  font-size: 13.5px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.row.end {
+  justify-content: flex-end;
+}
+.stack > * + * {
+  margin-top: 10px;
+}
+
+/* ---------- 一覧 ---------- */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.list > li + li {
+  border-top: 1px solid var(--line);
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 0;
+}
+.row-link {
+  flex: 1;
+  display: block;
+  min-height: 56px;
+  padding: 8px 8px 8px 16px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 10px;
+}
+.row-link .name {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.row-link .dir {
+  color: var(--mute);
+  font-weight: 400;
+}
+.row-link .meta {
+  display: block;
+  margin-top: 2px;
+  color: var(--mute);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+.badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+/* 印が無い行に空の段を作らない */
+.badges:empty {
+  display: none;
+}
+.badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  background: var(--desk);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.badge.new {
+  background: var(--accent);
+  color: #fff;
+}
+.badge.ok {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+
+/* ---------- 知らせ ---------- */
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.notice p {
+  flex: 1 1 260px;
+  margin: 0;
+}
+.notice.warn {
+  background: var(--warn-bg);
+  border-color: transparent;
+  color: var(--warn-ink);
+}
+.notice.bad {
+  background: var(--bad-bg);
+  border-color: transparent;
+  color: var(--bad-ink);
+}
+.notice.ok {
+  background: var(--ok-bg);
+  border-color: transparent;
+  color: var(--ok-ink);
+}
+.notice.accent {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.notice .btn {
+  color: var(--ink);
+}
+.notices:empty {
+  display: none;
+}
+
+/* ---------- 入力 ---------- */
+.field {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.field input {
+  flex: 1 1 260px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bar);
+  font-size: 16px;
+}
+.message {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+.message:empty {
+  display: none;
+}
+.message.bad {
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+}
+.message.ok {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+.message.info {
+  background: var(--desk);
+}
+
+/* ---------- 手順 ---------- */
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps > li {
+  position: relative;
+  padding: 12px 0 12px 44px;
+  counter-increment: step;
+}
+.steps > li + li {
+  border-top: 1px solid var(--line);
+}
+.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.steps > li > .btn,
+.steps > li > .field,
+.steps > li > .row {
+  margin-top: 10px;
+}
+.stepper {
+  color: var(--mute);
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+.lead {
+  font-size: 16.5px;
+}
+.illus {
+  display: block;
+  margin: 8px auto 4px;
+  max-width: 260px;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- ビューア ---------- */
+.viewer {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  /* 長押しの文字選択と拡大鏡を出さない（docs/spec.md 7.1） */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* 道具の帯（ペン皿）。狭い画面では横にスクロールする */
+.toolband {
+  position: relative;
+  z-index: 20;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 52px;
+  padding: 4px 10px;
+  background: var(--bar);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.toolband .tool {
+  flex: none;
+  height: 44px;
+  min-width: 44px;
+  padding: 0 11px;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  background: none;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.toolband .tool[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--on);
+}
+.toolband .tool:disabled {
+  opacity: 0.35;
+}
+.toolband .tool:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.toolband .icon {
+  font-size: 22px;
+  line-height: 1;
+}
+.toolband .sep {
+  flex: none;
+  width: 1px;
+  height: 28px;
+  margin: 0 4px;
+  background: var(--line);
+}
+.toolband .dot {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  vertical-align: -3px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+.toolband .dot + span {
+  margin-left: 6px;
+}
+/* 書きかけの線（画面全体を覆う透明な canvas。触れても下に通す） */
+.wet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 15;
+  pointer-events: none;
+}
+.wet.multiply {
+  mix-blend-mode: multiply;
+}
+.viewer .bar {
+  position: relative;
+  flex: none;
+}
+.viewer .notices {
+  flex: none;
+  padding: 8px 12px 0;
+  background: var(--desk);
+}
+.viewer .notices .notice {
+  margin-bottom: 8px;
+}
+.viewer .notice[role='button'] {
+  cursor: pointer;
+}
+.scroller {
+  position: relative;
+  flex: 1;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  overscroll-behavior: contain;
+}
+.pages {
+  padding: 12px 12px calc(120px + env(safe-area-inset-bottom));
+}
+.pdf-page {
+  position: relative;
+  margin: 0 auto 16px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 22px rgba(0, 0, 0, 0.08);
+}
+.pdf-page canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* 確定したマーカー。下の文字が透けるよう、掛け合わせて重ねる（ペンの層は色をそのまま見せる） */
+.pdf-page canvas.ink.marker {
+  mix-blend-mode: multiply;
+}
+.pdf-page .page-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #66655f;
+  font-size: 14px;
+}
+.loading {
+  padding: 40px 16px;
+  text-align: center;
+  color: var(--mute);
+}
+
+/* ---------- ダイアログ ---------- */
+.dialog {
+  max-width: min(440px, calc(100vw - 32px));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  padding: 18px;
+}
+.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.35);
+}
+.dialog p {
+  margin: 0 0 14px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

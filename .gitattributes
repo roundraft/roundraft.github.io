@@ -1,0 +1,7 @@
+# 改行は LF にそろえる（Windows で編集しても差分が出ないように）
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.wasm binary
