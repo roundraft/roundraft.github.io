@@ -1,5 +1,5 @@
 import { getStroke } from 'perfect-freehand';
-import { byCreatedThenId, isMarker, type Stroke } from './types';
+import { byCreatedThenId, isMarker, type Stroke, type Vec } from './types';
 
 /** マーカーの不透明度。ページの線レイヤーは CSS の mix-blend-mode: multiply で重ねる */
 export const MARKER_ALPHA = 0.38;
@@ -75,16 +75,18 @@ export function paintStroke(ctx: CanvasRenderingContext2D, s: Stroke, live = fal
 /**
  * 1ページ分の線を描き直す。マーカーを先に、ペンを後に描く。
  * pxPerPt はキャンバスの 1pt あたりのピクセル数。hidden の線は描かない（投げ縄で動かしている最中など）。
+ * origin はキャンバスの左上に来るページ座標（ページの一部だけを描くとき。拡大したときの細かい描き足し）。
  */
 export function paintPage(
   ctx: CanvasRenderingContext2D,
   strokes: readonly Stroke[],
   pxPerPt: number,
   hidden?: ReadonlySet<string>,
+  origin: Vec = [0, 0],
 ): void {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-  ctx.setTransform(pxPerPt, 0, 0, pxPerPt, 0, 0);
+  ctx.setTransform(pxPerPt, 0, 0, pxPerPt, -origin[0] * pxPerPt, -origin[1] * pxPerPt);
   const sorted = [...strokes].sort(byCreatedThenId);
   for (const marker of [true, false]) {
     for (const s of sorted) if (isMarker(s) === marker && !hidden?.has(s.id)) paintStroke(ctx, s);

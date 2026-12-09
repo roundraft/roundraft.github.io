@@ -502,6 +502,8 @@ input:focus-visible,
   margin: 0 auto 16px;
   background: #fff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 22px rgba(0, 0, 0, 0.08);
+  /* マーカーの掛け合わせを、このページの中だけにする */
+  isolation: isolate;
 }
 .pdf-page canvas {
   position: absolute;
@@ -509,12 +511,78 @@ input:focus-visible,
   width: 100%;
   height: 100%;
 }
+/*
+ * 重ね順: PDF → 拡大したときの PDF の描き足し → マーカー → その描き足し → ペン → その描き足し → 選択の枠
+ * 描き足しの canvas は、見えている範囲だけを覆う（位置と大きさは % で JavaScript が決める）
+ */
+.pdf-page canvas.pdf {
+  z-index: 0;
+}
+.pdf-page canvas.pdf-detail {
+  z-index: 1;
+}
 /* 確定したマーカー。下の文字が透けるよう、掛け合わせて重ねる（ペンの層は色をそのまま見せる） */
 .pdf-page canvas.ink.marker {
+  z-index: 2;
   mix-blend-mode: multiply;
+}
+.pdf-page canvas.ink-detail.marker {
+  z-index: 3;
+  mix-blend-mode: multiply;
+}
+.pdf-page canvas.ink.pen {
+  z-index: 4;
+}
+.pdf-page canvas.ink-detail.pen {
+  z-index: 5;
+}
+/* 投げ縄で選んだ範囲の枠。中をペンでなぞると移動、右下の丸で拡大縮小 */
+.selbox {
+  position: absolute;
+  z-index: 6;
+  box-sizing: content-box;
+  margin: -10px;
+  padding: 10px;
+  border: 1.5px dashed var(--accent);
+  border-radius: 8px;
+  background: rgba(29, 78, 216, 0.04);
+}
+.selbox .handle {
+  position: absolute;
+  right: -20px;
+  bottom: -20px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--accent);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+.selbox .selmenu {
+  position: absolute;
+  left: -2px;
+  bottom: calc(100% + 10px);
+  display: flex;
+  gap: 6px;
+}
+.selbox.menu-below .selmenu {
+  bottom: auto;
+  top: calc(100% + 28px);
+}
+.selbox .sel-btn {
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bar);
+  color: var(--ink);
+  font-size: 14px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 .pdf-page .page-error {
   position: absolute;
+  z-index: 7;
   inset: 0;
   display: grid;
   place-items: center;

@@ -160,6 +160,12 @@ export interface DrawOptions {
   pointerId?: number;
   /** false なら、ペンを離した知らせ（pointerup）を送らない */
   up?: boolean;
+  /** 書き始める要素（ページの中の CSS セレクタ。投げ縄の枠 '.selbox' や、つまみ '.selbox .handle'） */
+  target?: string;
+  /** 最後の点でペンを止めて待つ時間（ms。直線への整形） */
+  holdMs?: number;
+  /** 止めたあとに動かす点（ペンを離すまで終点が動くか） */
+  thenMove?: [number, number][];
 }
 
 /**
@@ -168,9 +174,10 @@ export interface DrawOptions {
  */
 export async function draw(page: Page, pts: [number, number][], opts: DrawOptions = {}): Promise<void> {
   await page.evaluate(
-    async ({ pts, type, n, pressure, twice, pointerId, up }) => {
-      const el = document.querySelector<HTMLElement>(`.pdf-page[data-page="${n}"]`)!;
-      const r = el.getBoundingClientRect();
+    async ({ pts, type, n, pressure, twice, pointerId, up, target, holdMs, thenMove }) => {
+      const page = document.querySelector<HTMLElement>(`.pdf-page[data-page="${n}"]`)!;
+      const el = target ? page.querySelector<HTMLElement>(target)! : page;
+      const r = page.getBoundingClientRect();
       const fire = (t: string, x: number, y: number, p: number): PointerEvent => {
         const ev = new PointerEvent(t, {
           pointerId,
@@ -196,11 +203,27 @@ export async function draw(page: Page, pts: [number, number][], opts: DrawOption
         if (twice) el.dispatchEvent(ev);
         await frame();
       }
-      const [x1, y1] = pts[pts.length - 1]!;
+      if (holdMs) await new Promise((res) => setTimeout(res, holdMs));
+      for (const [x, y] of thenMove) {
+        fire('pointermove', x, y, pressure);
+        await frame();
+      }
+      const [x1, y1] = thenMove.length ? thenMove[thenMove.length - 1]! : pts[pts.length - 1]!;
       if (up) fire('pointerup', x1, y1, 0);
       await frame();
     },
-    { pts, type: opts.type ?? 'pen', n: opts.page ?? 1, pressure: opts.pressure ?? 0.5, twice: !!opts.twice, pointerId: opts.pointerId ?? 7, up: opts.up ?? true },
+    {
+      pts,
+      type: opts.type ?? 'pen',
+      n: opts.page ?? 1,
+      pressure: opts.pressure ?? 0.5,
+      twice: !!opts.twice,
+      pointerId: opts.pointerId ?? 7,
+      up: opts.up ?? true,
+      target: opts.target ?? '',
+      holdMs: opts.holdMs ?? 0,
+      thenMove: opts.thenMove ?? [],
+    },
   );
 }
 
@@ -211,3 +234,55 @@ export const line = (x0: number, y0: number, x1: number, y1: number, n = 16): [n
 /** 横に波打つ線 */
 export const wave = (x0: number, y0: number, n = 24): [number, number][] =>
   Array.from({ length: n }, (_, i): [number, number] => [x0 + i * 10, y0 + (i % 2 ? 12 : -12)]);
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+/**
+ * 合成したタッチで、指2本のピンチをする（画面座標）。from の2点から to の2点へ動かして離す。
+ * PC の WebKit ではタッチのイベントを合成できないので、Chrome だけで使う（Touch に touchType を付けて Safari と同じ形にする）。
+ */
+export async function pinch(page: Page, from: [Point, Point], to: [Point, Point], steps = 8): Promise<void> {
+  await page.evaluate(
+    async ({ from, to, steps }) => {
+      const target = document.querySelector<HTMLElement>('.pdf-page')!;
+      const mk = (id: number, p: { x: number; y: number }): Touch => {
+        const t = new Touch({ identifier: id, target, clientX: p.x, clientY: p.y });
+        Object.defineProperty(t, 'touchType', { value: 'direct' });
+        return t;
+      };
+      const send = (type: string, touches: Touch[], changed: Touch[]) =>
+        target.dispatchEvent(new TouchEvent(type, { touches, changedTouches: changed, targetTouches: touches, bubbles: true, cancelable: true }));
+      const lerp = (p: { x: number; y: number }, q: { x: number; y: number }, t: number) => ({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t });
+      const frame = () => new Promise((res) => requestAnimationFrame(() => res(null)));
+      let a = mk(1, from[0]);
+      let b = mk(2, from[1]);
+      send('touchstart', [a], [a]);
+      send('touchstart', [a, b], [b]);
+      for (let i = 1; i <= steps; i++) {
+        a = mk(1, lerp(from[0], to[0], i / steps));
+        b = mk(2, lerp(from[1], to[1], i / steps));
+        send('touchmove', [a, b], [a, b]);
+        await frame();
+      }
+      send('touchend', [b], [a]);
+      send('touchend', [], [b]);
+      await frame();
+    },
+    { from, to, steps },
+  );
+}
+
+/** 画面座標の点の下にある、1ページ目のページ座標（pt）と、1pt あたりの CSS px */
+export async function pageCoord(page: Page, p: Point, n = 1): Promise<{ u: number; v: number; k: number; width: number }> {
+  return page.evaluate(
+    ({ p, n }) => {
+      const r = document.querySelector<HTMLElement>(`.pdf-page[data-page="${n}"]`)!.getBoundingClientRect();
+      const k = r.width / 595;
+      return { u: (p.x - r.left) / k, v: (p.y - r.top) / k, k, width: r.width };
+    },
+    { p, n },
+  );
+}

@@ -47,6 +47,8 @@ export async function viewerScreen(ctx: AppContext, vid: string): Promise<Screen
   const toolbar = inkToolbar(tools, {
     change: (s) => {
       tools = s;
+      // 投げ縄から別の道具に変えたら、選択を外す（docs/spec.md 7.4）
+      if (s.tool !== 'lasso') ink?.clearSelection();
       setInkTools(ctx.db, s).catch(() => undefined);
     },
     undo: () => undo(),
@@ -111,6 +113,7 @@ export async function viewerScreen(ctx: AppContext, vid: string): Promise<Screen
 
   function undo(): void {
     if (!notes || !ink || ink.busy) return;
+    ink.clearSelection();
     const a = notes.undo();
     if (!a) return;
     ink.repaint(a);
@@ -119,6 +122,7 @@ export async function viewerScreen(ctx: AppContext, vid: string): Promise<Screen
 
   function redo(): void {
     if (!notes || !ink || ink.busy) return;
+    ink.clearSelection();
     const a = notes.redo();
     if (!a) return;
     ink.repaint(a);
@@ -185,6 +189,7 @@ export async function viewerScreen(ctx: AppContext, vid: string): Promise<Screen
       pages = new PdfPages(doc, scroller, container, sizes, {
         onAttach: (slot) => ink?.attach(slot),
         onRelease: (slot) => ink?.release(slot),
+        onDetail: (slot, region) => ink?.setDetail(slot, region),
         onError: (slot) => {
           if (!slot.el.querySelector('.page-error')) slot.el.append(h('div', { class: 'page-error' }, S.pageFailed));
         },
