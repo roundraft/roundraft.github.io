@@ -1,8 +1,10 @@
 import { expiryStatus, repoFromAppUrl } from '../github/setup';
 import { openInkDB, type InkDBHandle } from '../store/db';
 import { getKey, getLastRoute, getSetup, getSnooze, setLastRoute, setSnooze, type KeyKind } from '../store/settings';
+import { button, h } from '../ui/dom';
 import { renderNotices, type KeyNotice, type NoticeState } from '../ui/notices';
 import { S } from '../ui/strings';
+import { topBar } from '../ui/screens/common';
 import { addRepoScreen } from '../ui/screens/add-repo';
 import { homeScreen } from '../ui/screens/home';
 import { keyGuideScreen } from '../ui/screens/key-guide';
@@ -11,6 +13,7 @@ import { setupScreen } from '../ui/screens/setup';
 import { versionsScreen } from '../ui/screens/versions';
 import { viewerScreen } from '../ui/screens/viewer';
 import type { AppContext, NoticePlace, Screen } from './context';
+import { errorReport, errorSummary, failureCard, reloadAtHome } from './failure';
 import { GitHubAccess } from './github-access';
 import { Library } from './library';
 import { isRestorable, parseRoute, routeHash, type Route } from './router';
@@ -99,24 +102,30 @@ class App implements AppContext {
     history.replaceState(history.state, '', routeHash(r));
   }
 
+  /**
+   * 今の # の画面を出す。どこで失敗しても（端末内の保存場所が読めないときも）、黙って止まらずに理由を出す。
+   * 失敗した画面は「前回の画面」として覚えない（次に起動したとき、また同じ画面で失敗しないように）。
+   */
   private async render(): Promise<void> {
     const seq = ++this.seq;
     const route = parseRoute(location.hash);
-    const setup = await getSetup(this.db);
-    if (seq !== this.seq) return;
-    if (!setup.done && route.name !== 'setup' && route.name !== 'key') {
-      this.go({ name: 'setup' }, { replace: true });
-      return;
-    }
-    this.screen?.destroy?.();
-    this.screen = null;
-    this.hosts.clear();
     let screen: Screen;
+    let failed = false;
     try {
+      const setup = await getSetup(this.db);
+      if (seq !== this.seq) return;
+      if (!setup.done && route.name !== 'setup' && route.name !== 'key') {
+        this.go({ name: 'setup' }, { replace: true });
+        return;
+      }
+      this.dropScreen();
       screen = await this.createScreen(route);
     } catch (e) {
       console.error(e);
-      screen = homeErrorScreen(e);
+      if (seq !== this.seq) return;
+      this.dropScreen();
+      screen = this.errorScreen(e, route.name);
+      failed = true;
     }
     if (seq !== this.seq) {
       screen.destroy?.();
@@ -126,7 +135,32 @@ class App implements AppContext {
     this.screen = screen;
     window.scrollTo(0, 0);
     this.refreshNotices();
-    if (isRestorable(route)) void setLastRoute(this.db, routeHash(route));
+    if (!failed && isRestorable(route)) setLastRoute(this.db, routeHash(route)).catch(() => undefined);
+  }
+
+  /** 今の画面を片付ける（ビューアなら、保存しきれていない線の保存をもう一度試す） */
+  private dropScreen(): void {
+    const old = this.screen;
+    this.screen = null;
+    this.hosts.clear();
+    try {
+      old?.destroy?.();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  /** 画面を作れなかったとき。読み込み直すとホームから始める。ホームが開けないときのために設定へも行ける */
+  private errorScreen(e: unknown, where: string): Screen {
+    const reload = button(S.reloadApp, () => void reloadAtHome(() => setLastRoute(this.db, routeHash({ name: 'home' }))), 'btn primary');
+    const settings = button(S.settings, () => this.go({ name: 'settings' }), 'btn');
+    const el = h(
+      'div',
+      null,
+      topBar(S.appName),
+      h('main', { class: 'page-body' }, this.noticeArea('other'), failureCard(S.screenFailed(errorSummary(e)), errorReport(e, where), [reload, settings])),
+    );
+    return { el };
   }
 
   private createScreen(route: Route): Promise<Screen> | Screen {
@@ -210,17 +244,4 @@ class App implements AppContext {
     }
     return { online: navigator.onLine, update: this.update, keys };
   }
-}
-
-function homeErrorScreen(e: unknown): Screen {
-  const el = document.createElement('main');
-  el.className = 'page-body';
-  const p = document.createElement('p');
-  p.textContent = S.screenFailed(e instanceof Error ? e.message : String(e));
-  const a = document.createElement('a');
-  a.href = '#/';
-  a.className = 'btn';
-  a.textContent = S.toHome;
-  el.append(p, a);
-  return { el };
 }

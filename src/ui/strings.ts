@@ -256,5 +256,8 @@ export const S = {
   shareButton: '共有ボタン',
   bootFailed: (msg: string) => `起動できませんでした: ${msg}`,
   screenFailed: (msg: string) => `画面を表示できませんでした: ${msg}`,
-  toHome: 'ホームへ',
+  failureHint:
+    '「読み込み直す」を押してください。直らないときは、アプリを完全に閉じて（アプリの切り替え画面で上にスワイプ）から開き直してください。何度も出るときは、「詳しい情報」をコピーしておくと、原因を調べる手がかりになります。',
+  reloadApp: '読み込み直す',
+  errorDetails: '詳しい情報',
 } as const;

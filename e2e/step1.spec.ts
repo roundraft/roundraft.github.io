@@ -199,3 +199,46 @@ test('iPad の Safari のタブで開くと、ホーム画面への追加を案�
   await expect(page.getByLabel('PDF のリポジトリ')).toHaveCount(0);
   await ctx.close();
 });
+
+test('画面を作れなかったときは理由と詳しい情報を出し、「読み込み直す」でホームから始め直せる', async ({ page }) => {
+  const gh = mock();
+  await gh.install(page);
+  await addPublicRepo(page);
+
+  // 次の読み込みで1回だけ、端末内の保存場所の読み出しを失敗させる（ホームの「メモあり」を調べるところ）
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('failed-once')) return;
+    sessionStorage.setItem('failed-once', '1');
+    IDBIndex.prototype.openKeyCursor = function () {
+      throw new DOMException('テストのための失敗', 'UnknownError');
+    };
+  });
+  await page.reload();
+  await expect(page.getByText('画面を表示できませんでした: UnknownError: テストのための失敗')).toBeVisible();
+  await page.getByText('詳しい情報', { exact: true }).click();
+  await expect(page.locator('.error-details pre')).toContainText('画面: home');
+  await expect(page.locator('.error-details pre')).toContainText('Roundraft local');
+
+  await page.getByRole('button', { name: '読み込み直す' }).click();
+  await expect(page.getByRole('heading', { name: 'alice/paper' })).toBeVisible();
+  expect(new URL(page.url()).hash).toBe('#/');
+});
+
+test('端末内の保存場所が使えなくなっても、画面を移ると理由を出す（黙って止まらない）', async ({ page }) => {
+  const gh = mock();
+  await gh.install(page);
+  await addPublicRepo(page);
+
+  // iPad でアプリを長く裏に回したあとに起きることがある状態をまねる（接続が閉じ、どの読み書きも失敗する）
+  await page.evaluate(() => {
+    IDBDatabase.prototype.transaction = function () {
+      throw new DOMException("Failed to execute 'transaction' on 'IDBDatabase': The database connection is closing.", 'InvalidStateError');
+    };
+  });
+  await page.getByRole('button', { name: '設定' }).click();
+  await expect(page.getByText(/画面を表示できませんでした: InvalidStateError: .*The database connection is closing/)).toBeVisible();
+
+  // 読み込み直すと、つなぎ直されて使える
+  await page.getByRole('button', { name: '読み込み直す' }).click();
+  await expect(page.getByRole('heading', { name: 'alice/paper' })).toBeVisible();
+});

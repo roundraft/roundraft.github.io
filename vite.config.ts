@@ -73,7 +73,10 @@ const serviceWorker = (): Plugin => ({
 export default defineConfig({
   base: './',
   plugins: [cspOnBuild(), serviceWorker()],
-  build: { target: 'es2022' },
+  // 困ったときの「詳しい情報」に、どのコミットのビルドかを出す（docs/spec.md 6.2）
+  define: { __APP_BUILD__: JSON.stringify((process.env.GITHUB_SHA ?? 'local').slice(0, 7)) },
+  // ソースマップは配るが、JS からは参照しない（hidden）。端末で出た呼び出しの履歴を、元のコードの場所に戻すのに使う
+  build: { target: 'es2022', sourcemap: 'hidden' },
   // 単体テストは npm test（scripts/test.mjs）で動かす。Windows のドライブ文字の件はそちらを参照
   test: { include: ['tests/**/*.test.ts'] },
 });

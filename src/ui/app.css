@@ -367,6 +367,31 @@ input:focus-visible,
   margin: 6px 0;
   overflow-wrap: anywhere;
 }
+/* 画面を作れなかったときの「詳しい情報」 */
+.error-details {
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+.error-details summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+.error-details pre {
+  margin: 6px 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+}
 .steps > li {
   position: relative;
   padding: 12px 0 12px 44px;
